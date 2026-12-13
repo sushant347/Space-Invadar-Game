@@ -169,7 +169,7 @@ def reset_game():
 
 # Function to show restart message
 def show_restart_message():
-    restart_text = restart_font.render("Press ENTER to Play Again", True, (285, 285, 255))
+    restart_text = restart_font.render("Press ENTER to Play Again", True, (255, 255, 255))
     screen.blit(restart_text, (180, 350))
     fullscreen_text = restart_font.render("Press F to Toggle Fullscreen", True, (255, 255, 255))
     screen.blit(fullscreen_text, (150, 400))
@@ -184,117 +184,117 @@ async def main():
 
     while running:
 
-    # Event handling
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+        # Event handling
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
 
-        # Keystroke events
-        if event.type == pygame.KEYDOWN:
-            # Toggle fullscreen with F key
-            if event.key == pygame.K_f:
-                fullscreen = not fullscreen
-                if fullscreen:
-                    screen = pygame.display.set_mode((800, 600), pygame.FULLSCREEN)
-                else:
-                    screen = pygame.display.set_mode((800, 600))
-            
-            # Restart game if game over and Enter is pressed
-            if event.key == pygame.K_RETURN and game_over:
-                reset_game()
-            
-            if not game_over:
-                if event.key == pygame.K_LEFT:
-                    playerX_change = -5
-                if event.key == pygame.K_RIGHT:
-                    playerX_change = 5
-                if event.key == pygame.K_SPACE:
-                    if bullet_state == "ready":
-                        bulletSound = mixer.Sound("laser.wav")
-                        bulletSound.play()
-                        bulletX = playerX
-                        fire_bullet(bulletX, bulletY)
-        if event.type == pygame.KEYUP:
-            if event.key == pygame.K_LEFT or event.key == pygame.K_RIGHT:
-                playerX_change = 0
+            # Keystroke events
+            if event.type == pygame.KEYDOWN:
+                # Toggle fullscreen with F key
+                if event.key == pygame.K_f:
+                    fullscreen = not fullscreen
+                    if fullscreen:
+                        screen = pygame.display.set_mode((800, 600), pygame.FULLSCREEN)
+                    else:
+                        screen = pygame.display.set_mode((800, 600))
 
-    if not game_over:
-        # Background color and image
-        screen.fill((0, 0, 0))
-        screen.blit(background, (0, 0))
+                # Restart game if game over and Enter is pressed
+                if event.key == pygame.K_RETURN and game_over:
+                    reset_game()
 
-        # Player movement boundaries
-        playerX += playerX_change
-        if playerX <= 0:
-            playerX = 0
-        elif playerX >= 736:
-            playerX = 736
+                if not game_over:
+                    if event.key == pygame.K_LEFT:
+                        playerX_change = -5
+                    if event.key == pygame.K_RIGHT:
+                        playerX_change = 5
+                    if event.key == pygame.K_SPACE:
+                        if bullet_state == "ready":
+                            bulletSound = mixer.Sound("laser.wav")
+                            bulletSound.play()
+                            bulletX = playerX
+                            fire_bullet(bulletX, bulletY)
+            if event.type == pygame.KEYUP:
+                if event.key == pygame.K_LEFT or event.key == pygame.K_RIGHT:
+                    playerX_change = 0
 
-        # Enemy movement and game over condition
-        for i in range(num_of_enemies):
-            if enemyY[i] > 440:
-                game_over = True  # Set the game over flag to True
-                break
+        if not game_over:
+            # Background color and image
+            screen.fill((0, 0, 0))
+            screen.blit(background, (0, 0))
 
-            enemyX[i] += enemyX_change[i]
-            if enemyX[i] <= 0:
-                enemyX_change[i] = 4
-                enemyY[i] += enemyY_change[i]
-            elif enemyX[i] >= 736:
-                enemyX_change[i] = -4
-                enemyY[i] += enemyY_change[i]
+            # Player movement boundaries
+            playerX += playerX_change
+            if playerX <= 0:
+                playerX = 0
+            elif playerX >= 736:
+                playerX = 736
 
-            # Check for collision
-            collision = isCollision(enemyX[i], enemyY[i], bulletX, bulletY)
-            if collision:
-                explosionSound = mixer.Sound("explosion.wav")
-                explosionSound.play()
+            # Enemy movement and game over condition
+            for i in range(num_of_enemies):
+                if enemyY[i] > 440:
+                    game_over = True  # Set the game over flag to True
+                    break
+
+                enemyX[i] += enemyX_change[i]
+                if enemyX[i] <= 0:
+                    enemyX_change[i] = 4
+                    enemyY[i] += enemyY_change[i]
+                elif enemyX[i] >= 736:
+                    enemyX_change[i] = -4
+                    enemyY[i] += enemyY_change[i]
+
+                # Check for collision
+                collision = isCollision(enemyX[i], enemyY[i], bulletX, bulletY)
+                if collision:
+                    explosionSound = mixer.Sound("explosion.wav")
+                    explosionSound.play()
+                    bulletY = 480
+                    bullet_state = "ready"
+                    score_value += 1
+
+                    # Update high score in real-time
+                    if score_value > high_score:
+                        high_score = score_value
+                        save_high_score(high_score)
+
+                    # Check for level progression
+                    new_level = calculate_level(score_value)
+                    if new_level > level:
+                        level = new_level
+                        # Update all enemy speeds for new level
+                        for j in range(num_of_enemies):
+                            speed = get_enemy_speed(level)
+                            if enemyX_change[j] > 0:
+                                enemyX_change[j] = speed
+                            else:
+                                enemyX_change[j] = -speed
+
+                    enemyX[i] = random.randint(0, 736)
+                    enemyY[i] = random.randint(50, 150)
+
+                enemy(enemyX[i], enemyY[i], i)
+
+            # Bullet movement
+            if bulletY <= 0:
                 bulletY = 480
                 bullet_state = "ready"
-                score_value += 1
-                
-                # Update high score in real-time
-                if score_value > high_score:
-                    high_score = score_value
-                    save_high_score(high_score)
-                
-                # Check for level progression
-                new_level = calculate_level(score_value)
-                if new_level > level:
-                    level = new_level
-                    # Update all enemy speeds for new level
-                    for j in range(num_of_enemies):
-                        speed = get_enemy_speed(level)
-                        if enemyX_change[j] > 0:
-                            enemyX_change[j] = speed
-                        else:
-                            enemyX_change[j] = -speed
-                
-                enemyX[i] = random.randint(0, 736)
-                enemyY[i] = random.randint(50, 150)
+            if bullet_state == "fire":
+                fire_bullet(bulletX, bulletY)
+                bulletY -= bulletY_change
 
-            enemy(enemyX[i], enemyY[i], i)
+            # Draw player and show score
+            player(playerX, playerY)
+            show_score(textX, testY)
 
-        # Bullet movement
-        if bulletY <= 0:
-            bulletY = 480
-            bullet_state = "ready"
-        if bullet_state == "fire":
-            fire_bullet(bulletX, bulletY)
-            bulletY -= bulletY_change
+        else:
+            # Game over screen without "GAME OVER" text
+            screen.blit(game_over_background, (0, 0))  # Show game over background
+            show_restart_message()  # Show restart instructions
+            # You can remove or comment out the next line to avoid displaying the "GAME OVER" text
+            # game_over_text()
 
-        # Draw player and show score
-        player(playerX, playerY)
-        show_score(textX, testY)
-
-    else:
-        # Game over screen without "GAME OVER" text
-        screen.blit(game_over_background, (0, 0))  # Show game over background
-        show_restart_message()  # Show restart instructions
-        # You can remove or comment out the next line to avoid displaying the "GAME OVER" text
-        # game_over_text()
-
-    pygame.display.update()
-    await asyncio.sleep(0)  # Required for pygbag
+        pygame.display.update()
+        await asyncio.sleep(0)  # Required for pygbag
 
 asyncio.run(main())

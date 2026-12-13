@@ -1,9 +1,6 @@
 # Space Invader Game
 Space Invader is a classic arcade game where players control a spaceship to defend against waves of alien invaders. The objective is to shoot down the aliens while avoiding their attacks. The game features simple controls, retro graphics, and increasing difficulty levels as players progress.
 
-## 🎮 Play Online
-Play the game directly in your browser: [Play Space Invader](https://YOUR_USERNAME.github.io/YOUR_REPO_NAME/)
-
 ## Features
 - Classic arcade gameplay
 - Retro graphics and sound effects
@@ -20,8 +17,8 @@ Play the game directly in your browser: [Play Space Invader](https://YOUR_USERNA
 
 ## Installation (Local)
 1. Download the game files from the repository.
-2. Open the main.py file using Python 3.x.
-3. Run the game and enjoy!
+2. Open a terminal in the `space invader game` folder and run `python -m pip install pygame`.
+3. Start the game with `python main.py`.
 
 ## 🌐 Web Hosting with pygbag
 
